@@ -7,6 +7,7 @@ Shared UI primitives for Parivaar apps. **Source-only** — no `dist` build; eac
 | Export | Notes |
 |--------|--------|
 | `Table`, `Col` | Generic data table (search, sort, CSV, print, pagination, row actions) |
+| `ReportTable`, `ReportCol`, `ReportHeaderCell` | Dense report grid inside `ReportPageShell` (sort, optional client pagination, grouped header, footer row); import `@parivaar/ui/report-table.css` once in the app entry |
 | `LookupInlineTable`, `LookupInlineColumnDef`, `LOOKUP_INLINE_EDIT_CELL_MIN_WIDTH` | Same table + optional per-column `editCell`; unclips overflow on the edit row without inflating `minWidth` beyond read mode |
 | `GrsTable` | Deprecated alias of `Table` (compat) |
 | `RowActions` | View / edit / delete icon buttons for table rows |

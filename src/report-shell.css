@@ -25,11 +25,65 @@
   box-sizing: border-box;
 }
 
+/* Desktop: one horizontal filter row (match table-shell grs-filter-controls ≥641px) */
+@media (min-width: 641px) {
+  .grs-report-filters {
+    flex-wrap: nowrap;
+    align-items: flex-end;
+  }
+
+  /*
+   * Override table-shell display:contents — report fbar is a flex row container.
+   */
+  .grs-report-filters .grs-fbar.grs-form {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  .grs-report-filters .grs-fbar.grs-form .grs-filter-controls {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .grs-report-filters .grs-fbar.grs-form .grs-filter-controls > * {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+}
+
 @media (max-width: 640px) {
-  .grs-report-filters .grs-fbar.grs-form > div {
+  .grs-report-filters .grs-fbar.grs-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .grs-report-filters .grs-fbar.grs-form .grs-filter-controls {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .grs-report-filters .grs-fbar.grs-form .grs-filter-controls > * {
     flex: 1 1 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .grs-report-filters .grs-filter-toggle {

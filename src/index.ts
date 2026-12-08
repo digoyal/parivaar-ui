@@ -1,5 +1,12 @@
 export { Table, GrsTable, RowCountBadge, type Col } from "./Table";
 export {
+  ReportTable,
+  type ReportCol,
+  type ReportHeaderCell,
+  type ReportTableProps,
+} from "./ReportTable";
+export { ReportTableExportPrintActions } from "./tableCsvPrint";
+export {
   LookupInlineTable,
   LOOKUP_INLINE_EDIT_CELL_MIN_WIDTH,
   type LookupInlineColumnDef,

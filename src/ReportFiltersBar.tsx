@@ -46,7 +46,7 @@ export function ReportFiltersBar({
         id={fbarId}
         className={`grs-fbar grs-form${filtersOpen ? "" : " grs-fbar--collapsed"}`}
       >
-        {children}
+        <div className="grs-filter-controls grs-filter-controls--labeled">{children}</div>
       </div>
     </div>
   );

@@ -37,6 +37,8 @@ export interface Col<T> {
   width?: number | string;
   /** Extra `<th>` style overrides (ellipsis caps for long labels). */
   thStyle?: React.CSSProperties;
+  /** Optional `<td>` class (e.g. report column group tint). Used by `ReportTable`. */
+  tdClassName?: string;
 }
 
 interface TableProps<T> {

@@ -1,0 +1,117 @@
+/* @parivaar/ui ReportTable — dense report grids (import once in app entry) */
+
+.ui-report-table-shell {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Toolbar scrolls with the grid so export/print align with the last column. */
+.ui-report-table-scroll-inner {
+  width: max-content;
+  max-width: none;
+  min-width: min(100%, max-content);
+}
+
+.ui-report-table-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 2px;
+  box-sizing: border-box;
+}
+
+.ui-report-table-export-print {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.ui-report-table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+/* Host apps may also define .grs-scroll-x; keep report scroll self-contained */
+.grs-scroll-x.ui-report-table-scroll,
+.ui-report-table-scroll.grs-scroll-x,
+.ui-report-table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ui-report-table {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-report-table-th {
+  padding: 5px 8px;
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--badge-blue-fg);
+  background: var(--badge-blue-bg);
+  border-bottom: 1px solid var(--badge-blue-bg);
+  white-space: nowrap;
+}
+
+.ui-report-table thead tr:first-child .ui-report-table-th {
+  border-bottom: 1px solid var(--badge-blue-bg);
+}
+
+.ui-report-table thead tr:last-child .ui-report-table-th {
+  border-bottom: 2px solid var(--badge-blue-bg);
+}
+
+.ui-report-table-sort-icon {
+  margin-left: 4px;
+  font-size: 10px;
+}
+
+.ui-report-table-td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.ui-report-table-row--even {
+  background: var(--bg-card);
+}
+
+.ui-report-table-row--odd {
+  background: var(--bg-input);
+}
+
+.ui-report-table-empty {
+  padding: 32px 12px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.ui-report-table tfoot td {
+  padding: 5px 8px;
+  font-weight: 700;
+  background: var(--badge-blue-bg);
+  color: var(--badge-blue-fg);
+  border-top: 2px solid var(--badge-blue-bg);
+  border-bottom: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-report-table-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
