@@ -47,6 +47,15 @@ export interface ReportTableProps<T extends object> {
   exportFooterRow?: string[];
   /** Disable export/print when table has no exportable rows. */
   exportDisabled?: boolean;
+  /**
+   * Rows for CSV export; default is the full client-sorted `data` (not the current page slice).
+   * Use when the table display `data` is intentionally truncated.
+   */
+  exportRows?: T[];
+  /** Rows for print; defaults to `exportRows` or full sorted `data`. */
+  printRows?: T[];
+  /** Fetch all matching rows on export/print (e.g. server-paginated report data). */
+  getExportRows?: () => Promise<T[]>;
 }
 
 const SortIcon = ({ dir, active }: { dir: "asc" | "desc" | null; active: boolean }) => (
@@ -94,10 +103,14 @@ export function ReportTable<T extends object>({
   exportColumnLabels,
   exportFooterRow,
   exportDisabled,
+  exportRows,
+  printRows,
+  getExportRows,
 }: ReportTableProps<T>) {
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
   const [page, setPage] = useState(1);
+  const [exportBusy, setExportBusy] = useState(false);
   const scrollWrapRef = useRef<HTMLDivElement>(null);
   /** Phone/tablet: full-width shell; desktop hugs table width for export icon alignment. */
   const [fullWidthShell, setFullWidthShell] = useState(false);
@@ -184,30 +197,63 @@ export function ReportTable<T extends object>({
     [exportColumnLabels, resolvedHeaderRows, columns],
   );
 
-  function rowsForExport(): string[][] {
-    const dataRows = sorted.map((row) => columns.map((col) => cellCsvValue(col, row)));
+  function exportSourceRows(override?: T[]): T[] {
+    if (override) return override;
+    if (exportRows) return exportRows;
+    return sorted;
+  }
+
+  function rowsForExport(source: T[]): string[][] {
+    const dataRows = source.map((row) => columns.map((col) => cellCsvValue(col, row)));
     if (exportFooterRow?.length) return [...dataRows, exportFooterRow];
     return dataRows;
   }
 
-  function exportCsv() {
-    if (exportDisabled || sorted.length === 0) return;
-    downloadCsvFile(exportFilename ?? "export", exportHeaders, rowsForExport());
+  async function resolveExportRows(forPrint: boolean): Promise<T[] | null> {
+    if (exportDisabled) return null;
+    if (getExportRows) {
+      setExportBusy(true);
+      try {
+        return await getExportRows();
+      } catch {
+        window.alert("Export failed. Please try again.");
+        return null;
+      } finally {
+        setExportBusy(false);
+      }
+    }
+    const source = forPrint
+      ? printRows ?? exportRows ?? sorted
+      : exportSourceRows();
+    if (source.length === 0) return null;
+    return source;
   }
 
-  function doPrint() {
-    if (exportDisabled || sorted.length === 0) return;
-    const rows = rowsForExport();
+  async function exportCsv() {
+    if (exportBusy) return;
+    const source = await resolveExportRows(false);
+    if (!source?.length) return;
+    downloadCsvFile(exportFilename ?? "export", exportHeaders, rowsForExport(source));
+  }
+
+  async function doPrint() {
+    if (exportBusy) return;
+    const source = await resolveExportRows(true);
+    if (!source?.length) return;
     printDataTable({
       title: printTitle ?? exportFilename ?? "Report",
       subtitle: exportSubtitle,
       columns: exportHeaders,
-      rows,
-      recordCount: sorted.length,
+      rows: rowsForExport(source),
+      recordCount: source.length,
     });
   }
 
-  const actionsDisabled = !!exportDisabled || sorted.length === 0;
+  const canExport =
+    !!getExportRows ||
+    exportSourceRows().length > 0 ||
+    (printRows != null && printRows.length > 0);
+  const actionsDisabled = !!exportDisabled || exportBusy || !canExport;
 
   const shellStyle: React.CSSProperties = {
     width: fullWidthShell ? "100%" : (shellWidth ?? "max-content"),
