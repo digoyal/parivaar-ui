@@ -107,6 +107,11 @@ interface TableProps<T> {
   tableLayout?: "auto" | "fixed";
   /** Desktop full-width shell: stretch table (grow column) without an Actions column. */
   listHubGrow?: boolean;
+  /** Restore client sort after remount (e.g. list hub → detail → back). */
+  initialSortKey?: string | null;
+  initialSortDir?: "asc" | "desc";
+  /** Called whenever the user changes sort; use to persist hub list state. */
+  onSortChange?: (sortKey: string | null, sortDir: "asc" | "desc") => void;
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -232,11 +237,14 @@ export function Table<T extends object>({
   compactTableShell = false,
   tableLayout = "auto",
   listHubGrow = false,
+  initialSortKey = null,
+  initialSortDir = "asc",
+  onSortChange,
 }: TableProps<T>) {
 
   const [query, setQuery] = useState("");
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [sortKey, setSortKey] = useState<string | null>(initialSortKey);
+  const [sortDir, setSortDir] = useState<"asc" | "desc">(initialSortDir);
   /** Mobile only: filters start collapsed. Desktop CSS keeps `.grs-fbar` open. */
   const [filtersOpen, setFiltersOpen] = useState(false);
   /** Sticky actions only when the table overflows horizontally (avoids a wide gap when the table is narrow). */
@@ -357,8 +365,14 @@ export function Table<T extends object>({
   }, [columns, data, isLoading, sorted.length, searchable, filters, expandShell]);
 
   function toggleSort(key: string) {
-    if (sortKey === key) setSortDir(d => d === "asc" ? "desc" : "asc");
-    else { setSortKey(key); setSortDir("asc"); }
+    let nextKey = key;
+    let nextDir: "asc" | "desc" = "asc";
+    if (sortKey === key) {
+      nextDir = sortDir === "asc" ? "desc" : "asc";
+    }
+    setSortKey(nextKey);
+    setSortDir(nextDir);
+    onSortChange?.(nextKey, nextDir);
   }
 
   function csvRowsFromData(rows: T[]) {
